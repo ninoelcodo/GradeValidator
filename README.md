@@ -11,17 +11,25 @@ release assets that the application downloads on demand.
 
 ## How the app gets them
 
-The application never talks to GitHub directly. It asks the license server,
-which checks that the machine is activated and then streams the file:
+The application knows the download links itself - there is no server and no
+account in between:
 
-`
-app  ->  /ocr_pack          (signed manifest, activated machines only)
-app  ->  /ocr_pack/download (the pack itself, SHA-256 checked locally)
-`
+```
+app  ->  https://github.com/ninoelcodo/GradeValidator/releases/download/...zip
+```
 
-The packs are **private**: only activated machines can download them, and
-every download is verified against the SHA-256 fingerprint of the signed
-manifest before a single byte is unpacked.
+The link is built into the app (`ocr_pack.py` / `tesseract_pack.py`), so the
+download works the same way as in the *sell books* app. Every download is
+checked against the SHA-256 fingerprint of the manifest before a single byte
+is unpacked.
 
 Everything is local afterwards: the scanning runs entirely on the teacher's
 machine - no image, no name and no mark ever leaves it.
+
+## Notes
+
+- The **OCR pack** is required for the scan feature. It is downloaded once
+  (about 112 MB) and then works completely offline.
+- The **Tesseract pack** is optional. It is only needed by teachers who want
+  the Tesseract engine (it reads Arabic names); most machines already have
+  Tesseract installed.
